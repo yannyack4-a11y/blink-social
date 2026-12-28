@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.chat-wrap{max-width:760px;margin:22px auto;padding:0 14px}.chat-panel{background:#151523;border:1px solid #292940;border-radius:16px;padding:16px;margin:12px 0}.chat-user{display:block;padding:12px;border-bottom:1px solid #292940;color:#eee;text-decoration:none}.chat-user:last-child{border-bottom:0}.chat-messages{display:flex;flex-direction:column;gap:9px;max-height:55vh;overflow:auto;padding:8px 0}.bubble{max-width:82%;padding:10px 13px;border-radius:14px;background:#28283b;color:#fff;overflow-wrap:anywhere}.bubble.mine{align-self:flex-end;background:#6939a8}.chat-form{display:flex;gap:8px;margin-top:12px}.chat-form input{flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid #44445c;background:#0d0d18;color:#fff}.chat-form button{padding:0 18px;border:0;border-radius:10px;background:#9b62ed;color:#fff;font-weight:700}
+</style>
+<div class="chat-wrap">
+<h1>Chat</h1>
+{% if other_user %}
+  <section class="chat-panel">
+    <h2>Conversa com @{{ other_user.username }}</h2>
+    <div class="chat-messages">
+      {% for message in messages %}
+        <div class="bubble {% if message.sender_id == current_user.id %}mine{% endif %}">
+          {{ message.body }}
+          <small style="display:block;opacity:.7;margin-top:5px">{{ message.created.strftime('%d/%m/%Y %H:%M') }}</small>
+        </div>
+      {% else %}
+        <p>Ainda não existem mensagens. Diz olá!</p>
+      {% endfor %}
+    </div>
+    <form class="chat-form" method="post">
+      <input type="text" name="body" maxlength="2000" placeholder="Escreve uma mensagem..." required autocomplete="off">
+      <button type="submit">Enviar</button>
+    </form>
+  </section>
+  <p><a href="{{ url_for('chat') }}">← Voltar aos contactos</a></p>
+{% else %}
+  <section class="chat-panel">
+    <h2>Conversas recentes</h2>
+    {% for person in recent_users %}
+      <a class="chat-user" href="{{ url_for('conversation', user_id=person.id) }}">💬 @{{ person.username }}</a>
+    {% else %}
+      <p>Ainda não tens conversas.</p>
+    {% endfor %}
+  </section>
+  <section class="chat-panel">
+    <h2>Encontrar pessoas</h2>
+    {% for person in users %}
+      <a class="chat-user" href="{{ url_for('conversation', user_id=person.id) }}">✉️ @{{ person.username }} <span style="float:right;color:#b78cff">Enviar mensagem →</span></a>
+    {% else %}
+      <p>És o primeiro utilizador por aqui. Quando houver mais pessoas, aparecerão nesta lista.</p>
+    {% endfor %}
+  </section>
+{% endif %}
+</div>
+{% endblock %}

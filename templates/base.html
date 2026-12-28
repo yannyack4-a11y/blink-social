@@ -19,11 +19,13 @@ body{padding-bottom:90px}
 </head>
 <body>
 <header class="top">
-<a class="brand" href="/">BLINK<span>.</span></a>
+<a class="brand" href="{{ url_for('index') }}">BLINK<span>.</span></a>
 <nav>
-<a href="/">Explorar</a>
+<a href="{{ url_for('index') }}">Início</a>
+<a href="{{ url_for('explore') }}">Explorar</a>
 {% if current_user %}
 <a href="{{ url_for('upload') }}">Publicar</a>
+<a href="{{ url_for('chat') }}">Chat</a>
 <a href="{{ url_for('profile', username=current_user.username) }}">Perfil</a>
 <a href="{{ url_for('logout') }}">Sair</a>
 {% else %}
@@ -34,20 +36,18 @@ body{padding-bottom:90px}
 </header>
 <main>
 {% with messages = get_flashed_messages(with_categories=true) %}
-{% for category, message in messages %}
-<div class="flash {{ category }}">{{ message }}</div>
-{% endfor %}
+{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
 {% endwith %}
 {% block content %}{% endblock %}
 </main>
 <footer>BLINK Social · Uma comunidade para criatividade em vídeo com IA.</footer>
 <nav class="bottom-nav" aria-label="Navegação principal">
-<a href="/" class="active"><span class="symbol">⌂</span><span>Início</span></a>
-<a href="/"><span class="symbol">⌕</span><span>Explorar</span></a>
+<a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}"><span class="symbol">⌂</span><span>Início</span></a>
+<a href="{{ url_for('explore') }}" class="{% if request.endpoint == 'explore' %}active{% endif %}"><span class="symbol">⌕</span><span>Explorar</span></a>
 {% if current_user %}
-<a href="{{ url_for('upload') }}"><span class="symbol">＋</span><span>Publicar</span></a>
-<a href="#" onclick="alert('O chat ainda está em desenvolvimento.');return false;"><span class="symbol">▢</span><span>Chat</span></a>
-<a href="{{ url_for('profile', username=current_user.username) }}"><span class="symbol">◉</span><span>Perfil</span></a>
+<a href="{{ url_for('upload') }}" class="{% if request.endpoint == 'upload' %}active{% endif %}"><span class="symbol">＋</span><span>Publicar</span></a>
+<a href="{{ url_for('chat') }}" class="{% if request.endpoint in ['chat','conversation'] %}active{% endif %}"><span class="symbol">▢</span><span>Chat</span></a>
+<a href="{{ url_for('profile', username=current_user.username) }}" class="{% if request.endpoint == 'profile' %}active{% endif %}"><span class="symbol">◉</span><span>Perfil</span></a>
 {% else %}
 <a href="{{ url_for('login') }}"><span class="symbol">＋</span><span>Publicar</span></a>
 <a href="{{ url_for('login') }}"><span class="symbol">▢</span><span>Chat</span></a>
@@ -56,9 +56,7 @@ body{padding-bottom:90px}
 </nav>
 <script>
 if ("serviceWorker" in navigator) {
- window.addEventListener("load", () => {
-  navigator.serviceWorker.register("/static/sw.js").catch(console.error);
- });
+ window.addEventListener("load", () => navigator.serviceWorker.register("/static/sw.js").catch(console.error));
 }
 </script>
 </body>
